@@ -1,0 +1,29 @@
+http:
+  routers:
+    rybbit_backend:
+      service: rybbit_backend@file
+      entrypoints: rybbit
+      rule: "Host(`{{ env "PUBLIC_HOST" }}`) && (PathPrefix(`/api`) || PathPrefix(`/.well-known/oauth-`) || PathPrefix(`/.well-known/openid-configuration`))"
+      {{- if eq (env "USE_TLS") "true" }}
+      tls:
+        certResolver: letsencrypt
+      {{- end }}
+    rybbit_client:
+      service: rybbit_client@file
+      entrypoints: rybbit
+      rule: "Host(`{{ env "PUBLIC_HOST" }}`)"
+      priority: 1
+      {{- if eq (env "USE_TLS") "true" }}
+      tls:
+        certResolver: letsencrypt
+      {{- end }}
+
+  services:
+    rybbit_backend:
+      loadBalancer:
+        servers:
+          - url: "http://rybbit_backend:3001"
+    rybbit_client:
+      loadBalancer:
+        servers:
+          - url: "http://rybbit_client:3002"

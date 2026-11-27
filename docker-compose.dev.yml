@@ -1,0 +1,10 @@
+services:
+  rybbit_traefik:
+    command:
+      - "--providers.file.filename=/etc/traefik/dynamic.yml"
+      - "--providers.file.watch=true"
+      - "--entrypoints.rybbit.address=:${PUBLIC_PORT}"
+      - "--api.dashboard=true"
+      - "--api.insecure=true"
+    ports:
+      - "127.0.0.1:8086:8080"
